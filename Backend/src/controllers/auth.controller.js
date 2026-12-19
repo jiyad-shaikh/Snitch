@@ -37,14 +37,11 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    // Hash the password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
     // Create a new user
     const newUser = await new userModel({
       fullname,
       email,
-      password: hashedPassword,
+      password,
       contact,
       role: isSeller ? "seller" : "buyer"
     });
@@ -57,6 +54,62 @@ export const registerUser = async (req, res) => {
     
   } catch (error) {
     console.error("Error registering user:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+export const loginUser = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    // 1. Find user by email
+    const user = await userModel
+      .findOne({ email: email.trim().toLowerCase() })
+      .select("+password");
+
+    // Debug 1
+    console.log("Email received:", email);
+    console.log("User found:", !!user);
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid credentials"
+      });
+    }
+
+    // Debug 2
+    console.log("Stored password exists:", !!user.password);
+
+    // 2. Compare passwords
+    const isMatch = await user.comparePassword(password);
+
+    if (!isMatch) {
+      return res.status(401).json({
+        message: "Invalid credentials"
+      });
+    }
+
+    // 3. Generate token
+    await sendTokenResponse(user, res);
+
+  } catch (error) {
+    console.error("Error logging in user:", error);
+
+    res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+
+export const googleAuthCallback = async (req, res) => {
+  try {
+    console.log(req.user);
+
+    res.redirect("http://localhost:5173/dashboard");
+  }
+  catch (error) {
+    console.error("Error in Google auth callback:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 };

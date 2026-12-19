@@ -1,5 +1,5 @@
 import { setUser, setLoading, setError } from "../state/auth.slice";
-import { register } from "../services/auth.api";
+import { register, login } from "../services/auth.api";
 import { useDispatch } from "react-redux";
 
 export function useAuth() {
@@ -12,12 +12,43 @@ export function useAuth() {
     try {
       const userData = await register({ email, password, contact, fullname, isSeller });
       dispatch(setUser(userData));
+      return true;
     } catch (error) {
-      dispatch(setError(error.message));
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.errors?.[0]?.msg ||
+        error?.message ||
+        "Registration failed. Please try again.";
+      dispatch(setError(message));
+      return false;
     } finally {
       dispatch(setLoading(false));
     }
   };
 
-  return { handleRegister };
+    const handleLogin = async ({ email, password }) => {
+    dispatch(setLoading(true));
+    dispatch(setError(null));
+
+    try {
+      const userData = await login({ email, password });
+      dispatch(setUser(userData));
+      return true;
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.errors?.[0]?.msg ||
+        error?.message ||
+        "Login failed. Please try again.";
+      dispatch(setError(message));
+      return false;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  return { handleRegister, handleLogin };
 }
+
+
+

@@ -1,1 +1,59 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #0e0e10;
+  --color-surface: #131315;
+  --color-surface-card: #1c1b1d;
+  --color-surface-elevated: #201f21;
+
+  --color-gold: #f5b800;
+  --color-gold-hover: #fabd0d;
+  --color-gold-soft: #ffd98b;
+  --color-on-gold: #261a00;
+
+  --color-ink: #e5e1e4;
+  --color-ink-muted: #d4c5ac;
+  --color-ink-subtle: #9c8f78;
+  --color-hairline: #4f4632;
+  --color-danger: #ffb4ab;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+}
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #0e0e10;
+  --color-surface: #131315;
+  --color-surface-card: #1c1b1d;
+  --color-surface-elevated: #201f21;
+
+  --color-gold: #f5b800;
+  --color-gold-hover: #fabd0d;
+  --color-gold-soft: #ffd98b;
+  --color-on-gold: #261a00;
+
+  --color-ink: #e5e1e4;
+  --color-ink-muted: #d4c5ac;
+  --color-ink-subtle: #9c8f78;
+  --color-hairline: #4f4632;
+  --color-danger: #ffb4ab;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+}

@@ -1,9 +1,16 @@
 import {Router} from "express";
-import {registerValidator} from "../validators/auth.validator.js";
-import {registerUser} from "../controllers/auth.controller.js";
+import {registerValidator, loginValidator} from "../validators/auth.validator.js";
+import {registerUser, loginUser, googleAuthCallback} from "../controllers/auth.controller.js";
+import passport from "passport";
 
 const authrouter = Router();
 
 authrouter.post("/register", registerValidator, registerUser);
+
+authrouter.post("/login", loginValidator, loginUser)
+
+authrouter.get("/google", passport.authenticate("google", { scope: ["profile", "email"] }));
+
+authrouter.get("/google/callback", passport.authenticate("google", {session: false}), googleAuthCallback);
 
 export default authrouter;
