@@ -3,6 +3,7 @@ import morgan from "morgan";
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import authRouter from "./routes/auth.routes.js";
+import productRouter from './routes/product.routes.js';
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
@@ -39,5 +40,6 @@ app.get("/health", (req, res) => {
 
 // Routes
 app.use("/api/auth", authRouter);
+app.use("/api/product", productRouter);
 
 export default app;

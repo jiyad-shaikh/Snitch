@@ -208,6 +208,9 @@ const Register = () => {
               </span>
             </div>
           </label>
+          <a href="/api/auth/google" className="ml-4 text-sm font-semibold text-gold-soft transition-colors duration-200 hover:text-gold">
+              Sign up with Google
+            </a>
         </div>
 
         <div className="pt-3">
