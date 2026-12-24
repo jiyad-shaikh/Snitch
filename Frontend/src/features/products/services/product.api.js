@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const productInstance = axios.create({
-    baseUrl : "/api/product",
+    baseURL : "/api/product",
     withCredentials : true,  
 })
 
