@@ -285,7 +285,13 @@ const CreateProduct = () => {
             </span>
           </div>
 
-          <nav aria-label="Utility navigation">
+          <nav aria-label="Utility navigation" className="flex items-center gap-6">
+            <Link
+              className="text-xs font-semibold tracking-wider text-ink-muted transition-colors duration-200 hover:text-ink"
+              to="/seller/dashboard"
+            >
+              Dashboard
+            </Link>
             <Link
               className="text-xs font-semibold tracking-wider text-ink-muted transition-colors duration-200 hover:text-ink"
               to="/"
