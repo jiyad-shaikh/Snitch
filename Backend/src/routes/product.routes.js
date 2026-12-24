@@ -14,7 +14,13 @@ const upload = multer({
 const productRouter = express.Router();
 
 //To create products - only sellers can access
-productRouter.post("/", authenticateSeller, createProductValidator , upload.array('images, 7') , createProduct);
+productRouter.post(
+    "/",
+    authenticateSeller,
+    upload.array("images", 7),
+    createProductValidator,
+    createProduct
+);
 
 //To get all the created products of the authenticated seller- only sellers can access 
 productRouter.get("/seller", authenticateSeller, getSellerProduct) 

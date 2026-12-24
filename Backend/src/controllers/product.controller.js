@@ -1,43 +1,74 @@
+
 import productModel from "../models/product.model.js";
 import { uploadFile } from "../services/storage.service.js";
 
-export async function createProduct(req, res){
+export async function createProduct(req, res) {
+    try {
 
-    const {title , description, priceAmount, priceCurrency} = req.body;
+        console.log("Request body:", req.body);
+        console.log("Request files:", req.files);
+        console.log("Authenticated user:", req.user?._id);
 
-    const images = await Promise.all(req.files.map(async (file) => {
-        return await uploadFile({
-            buffer : file.buffer,
-            fileName: file.orignalName
-        })
-    }))
+        const { title, description, priceAmount, priceCurrency } = req.body;
 
-    const product = await productModel.create({
-        title,
-        description,
-        price:{
-            amount: priceAmount,
-            currency: priceCurrency
-        },
-        images,
-        seller: seller._id
-    })
+        const seller = req.user;
 
-    res.status(201).json({
-        message: "Product created Successfully",
-        success:true,
-        product
-    })
+        const images = await Promise.all(
+            req.files.map(async (file) => {
+                return await uploadFile({
+                    buffer: file.buffer,
+                    fileName: file.originalname
+                });
+            })
+        );
+
+        const product = await productModel.create({
+            title,
+            description,
+            price: {
+                amount: priceAmount,
+                currency: priceCurrency
+            },
+            images,
+            seller: seller._id
+        });
+
+        res.status(201).json({
+            message: "Product created successfully",
+            success: true,
+            product
+        });
+
+    } catch (error) {
+        console.error("Create product error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to create product"
+        });
+    }
 }
 
-export async function getSellerProduct(req, res){
-    const seller = req.user;
+export async function getSellerProduct(req, res) {
+    try {
+        const seller = req.user;
 
-    const products = await productModel.find({ seller: seller._id });
+        const products = await productModel.find({
+            seller: seller._id
+        });
 
-    res.status(200).json({
-        message: "Products fetched successfully",
-        success: true,
-        products
-    })
+        res.status(200).json({
+            message: "Products fetched successfully",
+            success: true,
+            products
+        });
+
+    } catch (error) {
+        console.error("Fetch products error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch products"
+        });
+    }
 }
