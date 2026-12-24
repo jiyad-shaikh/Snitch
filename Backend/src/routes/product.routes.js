@@ -1,9 +1,23 @@
 import express from 'express'
 import { authenticateSeller } from '../middlewares/auth.middleware.js';
-import { createProduct } from '../controllers/product.controller.js';
+import { createProduct, getSellerProduct } from '../controllers/product.controller.js';
+import { createProductValidator } from '../validators/product.validator.js';
+import multer from "multer";
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024 //5 MB
+    }
+})
 
 const productRouter = express.Router();
 
-productRouter.post("/", authenticateSeller, createProduct);
+//To create products - only sellers can access
+productRouter.post("/", authenticateSeller, createProductValidator , upload.array('images, 7') , createProduct);
+
+//To get all the created products of the authenticated seller- only sellers can access 
+productRouter.get("/seller", authenticateSeller, getSellerProduct) 
+
 
 export default productRouter;

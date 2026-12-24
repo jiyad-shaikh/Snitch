@@ -68,18 +68,11 @@ export const loginUser = async (req, res) => {
       .findOne({ email: email.trim().toLowerCase() })
       .select("+password");
 
-    // Debug 1
-    console.log("Email received:", email);
-    console.log("User found:", !!user);
-
     if (!user) {
       return res.status(401).json({
         message: "Invalid credentials"
       });
     }
-
-    // Debug 2
-    console.log("Stored password exists:", !!user.password);
 
     // 2. Compare passwords
     const isMatch = await user.comparePassword(password);
@@ -91,7 +84,7 @@ export const loginUser = async (req, res) => {
     }
 
     // 3. Generate token
-    await sendTokenResponse(user, res);
+    await sendTokenResponse(user, res, "User logged in successfully")
 
   } catch (error) {
     console.error("Error logging in user:", error);

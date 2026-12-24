@@ -42,4 +42,4 @@ app.get("/health", (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/product", productRouter);
 
-export default app;
+export default app; 
