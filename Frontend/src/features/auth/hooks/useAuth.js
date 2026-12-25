@@ -12,7 +12,7 @@ export function useAuth() {
     try {
       const userData = await register({ email, password, contact, fullname, isSeller });
       dispatch(setUser(userData));
-      return true;
+      return userData.user ;
     } catch (error) {
       const message =
         error?.response?.data?.message ||
@@ -33,7 +33,7 @@ export function useAuth() {
     try {
       const userData = await login({ email, password });
       dispatch(setUser(userData));
-      return true;
+      return userData.user ;
     } catch (error) {
       const message =
         error?.response?.data?.message ||

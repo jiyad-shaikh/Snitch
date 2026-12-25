@@ -51,24 +51,38 @@ const Login = () => {
   }
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
-    const clientError = validate()
-    if (clientError) {
-      setValidationError(clientError)
-      return
-    }
+  event.preventDefault()
 
-    const ok = await handleLogin({
-      email: formData.email.trim(),
-      password: formData.password,
-    })
+  const clientError = validate()
 
-    if (ok) {
-      setSubmittedSuccess(true)
-      setFormData(INITIAL_FORM)
-      navigate('/')
-    }
+  if (clientError) {
+    setValidationError(clientError)
+    return
   }
+
+  const user = await handleLogin({
+    email: formData.email.trim(),
+    password: formData.password,
+  })
+
+  console.log("Login response:", user)
+  console.log("User role:", user?.role)
+
+  if (user) {
+    setSubmittedSuccess(true)
+    setFormData(INITIAL_FORM)
+
+    if (user.role === "buyer") {
+      navigate("/")
+    } else if (user.role === "seller") {
+      navigate("/seller/dashboard")
+    } else {
+      console.log("Unknown user role:", user.role)
+    }
+  } else {
+    console.log("handleLogin returned undefined or null")
+  }
+}
 
   return (
     <AuthLayout

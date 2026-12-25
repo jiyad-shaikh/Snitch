@@ -1,6 +1,6 @@
 import express from 'express'
 import { authenticateSeller } from '../middlewares/auth.middleware.js';
-import { createProduct, getSellerProduct } from '../controllers/product.controller.js';
+import { createProduct, getSellerProduct, getAllProducts, getProductDetails } from '../controllers/product.controller.js';
 import { createProductValidator } from '../validators/product.validator.js';
 import multer from "multer";
 
@@ -24,6 +24,12 @@ productRouter.post(
 
 //To get all the created products of the authenticated seller- only sellers can access 
 productRouter.get("/seller", authenticateSeller, getSellerProduct) 
+
+
+productRouter.get('/',getAllProducts)
+
+
+productRouter.get("/detail/:id", getProductDetails)
 
 
 export default productRouter;
