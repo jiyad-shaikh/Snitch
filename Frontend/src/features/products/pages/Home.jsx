@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useSelector } from 'react-redux'
 import { useProduct } from '../hooks/useProduct'
+import { useNavigate } from 'react-router'
 
 const CURRENCY_SYMBOLS = {
   INR: '₹',
@@ -235,9 +236,11 @@ function CheckIcon() {
   )
 }
 
-function ProductImage({ src, alt, className = '' }) {
+function ProductImage({ src, alt, className = '' , productId}) {
   const [failedSrc, setFailedSrc] = useState('')
   const hasFailed = Boolean(src) && failedSrc === src
+
+  const navigate = useNavigate()
 
   if (!src || hasFailed) {
     return (
@@ -254,6 +257,7 @@ function ProductImage({ src, alt, className = '' }) {
 
   return (
     <img
+      onClick={()=> navigate(`/product/${productId}`)}
       alt={alt}
       className={`h-full w-full object-cover object-center ${className}`}
       loading="lazy"
@@ -263,7 +267,7 @@ function ProductImage({ src, alt, className = '' }) {
   )
 }
 
-function ProductCard({ product, viewMode, onViewDetails }) {
+function ProductCard({ product, viewMode, onViewDetails, productId }) {
   const images = Array.isArray(product?.images) ? product.images : []
   const coverUrl = images[0]?.url
   const photoCount = images.length
@@ -272,6 +276,8 @@ function ProductCard({ product, viewMode, onViewDetails }) {
   const formattedDate = formatDate(product?.createdAt)
   const shortId = getShortId(product?._id)
   const isList = viewMode === 'list'
+
+  const navigate = useNavigate()
 
   return (
     <article
@@ -291,6 +297,7 @@ function ProductCard({ product, viewMode, onViewDetails }) {
           alt={product?.title || 'Product'}
           className="transition-transform duration-500 group-hover:scale-[1.03]"
           src={coverUrl}
+          productId={product._id}
         />
         <span className="absolute top-3 right-3 rounded-full border border-hairline/60 bg-surface/85 px-2.5 py-1 text-[11px] font-medium tracking-wider text-ink backdrop-blur-sm">
           {photoCount === 1 ? '1 photo' : `${photoCount} photos`}
@@ -340,7 +347,7 @@ function ProductCard({ product, viewMode, onViewDetails }) {
 
           <button
             className="group/btn inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold tracking-wider text-gold-soft transition-colors duration-200 hover:text-gold focus:outline-none"
-            onClick={() => onViewDetails(product)}
+            onClick={()=> navigate(`/product/${productId}`)}
             type="button"
           >
             <span>View Details</span>
@@ -352,222 +359,222 @@ function ProductCard({ product, viewMode, onViewDetails }) {
   )
 }
 
-function ProductDetailModal({ product, onClose }) {
-  const images = useMemo(
-    () => (Array.isArray(product?.images) ? product.images : []),
-    [product],
-  )
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [copiedField, setCopiedField] = useState('')
+// function ProductDetailModal({ product, onClose }) {
+//   const images = useMemo(
+//     () => (Array.isArray(product?.images) ? product.images : []),
+//     [product],
+//   )
+//   const [activeIndex, setActiveIndex] = useState(0)
+//   const [copiedField, setCopiedField] = useState('')
 
-  useEffect(() => {
-    if (!product) return undefined
+//   useEffect(() => {
+//     if (!product) return undefined
 
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
+//     const handleKeyDown = (event) => {
+//       if (event.key === 'Escape') onClose()
+//     }
 
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', handleKeyDown)
+//     const previousOverflow = document.body.style.overflow
+//     document.body.style.overflow = 'hidden'
+//     window.addEventListener('keydown', handleKeyDown)
 
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [product, onClose])
+//     return () => {
+//       document.body.style.overflow = previousOverflow
+//       window.removeEventListener('keydown', handleKeyDown)
+//     }
+//   }, [product, onClose])
 
-  if (!product) return null
+//   if (!product) return null
 
-  const activeImage = images[activeIndex]?.url
-  const currency = product?.price?.currency || 'INR'
+//   const activeImage = images[activeIndex]?.url
+//   const currency = product?.price?.currency || 'INR'
 
-  const handleCopy = async (value, fieldKey) => {
-    if (!value || !navigator?.clipboard) return
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopiedField(fieldKey)
-      setTimeout(() => setCopiedField(''), 1800)
-    } catch {
-      // Clipboard API may be unavailable or denied
-    }
-  }
+//   const handleCopy = async (value, fieldKey) => {
+//     if (!value || !navigator?.clipboard) return
+//     try {
+//       await navigator.clipboard.writeText(value)
+//       setCopiedField(fieldKey)
+//       setTimeout(() => setCopiedField(''), 1800)
+//     } catch {
+//       // Clipboard API may be unavailable or denied
+//     }
+//   }
 
-  return (
-    <div
-      aria-labelledby="product-modal-title"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm sm:p-6"
-      onClick={onClose}
-      role="dialog"
-    >
-      <div
-        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-hairline/60 bg-surface-card"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline/40 bg-surface-card/95 px-6 py-4 backdrop-blur-sm">
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-soft">
-              Product Details
-            </span>
-            <span aria-hidden="true" className="h-3.5 w-px bg-hairline/60" />
-            <span className="font-mono text-xs text-ink-subtle">
-              {getShortId(product._id)}
-            </span>
-          </div>
+//   return (
+//     <div
+//       aria-labelledby="product-modal-title"
+//       aria-modal="true"
+//       className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm sm:p-6"
+//       onClick={onClose}
+//       role="dialog"
+//     >
+//       <div
+//         className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-hairline/60 bg-surface-card"
+//         onClick={(event) => event.stopPropagation()}
+//       >
+//         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline/40 bg-surface-card/95 px-6 py-4 backdrop-blur-sm">
+//           <div className="flex items-center gap-3">
+//             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-soft">
+//               Product Details
+//             </span>
+//             <span aria-hidden="true" className="h-3.5 w-px bg-hairline/60" />
+//             <span className="font-mono text-xs text-ink-subtle">
+//               {getShortId(product._id)}
+//             </span>
+//           </div>
 
-          <button
-            aria-label="Close product details"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-hairline/50 text-ink-muted transition-colors duration-200 hover:border-ink-subtle hover:text-ink"
-            onClick={onClose}
-            type="button"
-          >
-            <CloseIcon />
-          </button>
-        </div>
+//           <button
+//             aria-label="Close product details"
+//             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-hairline/50 text-ink-muted transition-colors duration-200 hover:border-ink-subtle hover:text-ink"
+//             onClick={onClose}
+//             type="button"
+//           >
+//             <CloseIcon />
+//           </button>
+//         </div>
 
-        <div className="grid grid-cols-1 gap-8 p-6 md:grid-cols-12 md:p-8">
-          <div className="space-y-3 md:col-span-6">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-hairline/40 bg-canvas">
-              <ProductImage alt={product.title || 'Product'} src={activeImage} />
-              {images.length > 0 && (
-                <span className="absolute right-3 bottom-3 rounded-full border border-hairline/60 bg-surface/85 px-2.5 py-1 text-[11px] font-medium tracking-wider text-ink-muted backdrop-blur-sm">
-                  {activeIndex + 1} / {images.length}
-                </span>
-              )}
-            </div>
+//         <div className="grid grid-cols-1 gap-8 p-6 md:grid-cols-12 md:p-8">
+//           <div className="space-y-3 md:col-span-6">
+//             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-hairline/40 bg-canvas">
+//               <ProductImage alt={product.title || 'Product'} src={activeImage} />
+//               {images.length > 0 && (
+//                 <span className="absolute right-3 bottom-3 rounded-full border border-hairline/60 bg-surface/85 px-2.5 py-1 text-[11px] font-medium tracking-wider text-ink-muted backdrop-blur-sm">
+//                   {activeIndex + 1} / {images.length}
+//                 </span>
+//               )}
+//             </div>
 
-            {images.length > 1 && (
-              <div className="grid grid-cols-5 gap-2.5">
-                {images.map((image, index) => (
-                  <button
-                    aria-label={`View photo ${index + 1}`}
-                    className={`aspect-square cursor-pointer overflow-hidden rounded-lg border bg-canvas transition-colors duration-200 ${
-                      index === activeIndex
-                        ? 'border-gold'
-                        : 'border-hairline/40 opacity-70 hover:opacity-100'
-                    }`}
-                    key={image._id || image.url || index}
-                    onClick={() => setActiveIndex(index)}
-                    type="button"
-                  >
-                    <ProductImage
-                      alt={`${product.title || 'Product'} ${index + 1}`}
-                      src={image.url}
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+//             {images.length > 1 && (
+//               <div className="grid grid-cols-5 gap-2.5">
+//                 {images.map((image, index) => (
+//                   <button
+//                     aria-label={`View photo ${index + 1}`}
+//                     className={`aspect-square cursor-pointer overflow-hidden rounded-lg border bg-canvas transition-colors duration-200 ${
+//                       index === activeIndex
+//                         ? 'border-gold'
+//                         : 'border-hairline/40 opacity-70 hover:opacity-100'
+//                     }`}
+//                     key={image._id || image.url || index}
+//                     onClick={() => setActiveIndex(index)}
+//                     type="button"
+//                   >
+//                     <ProductImage
+//                       alt={`${product.title || 'Product'} ${index + 1}`}
+//                       src={image.url}
+//                     />
+//                   </button>
+//                 ))}
+//               </div>
+//             )}
+//           </div>
 
-          <div className="flex flex-col justify-between gap-6 md:col-span-6">
-            <div className="space-y-5">
-              <div>
-                <h2
-                  className="text-2xl font-medium tracking-tight text-ink"
-                  id="product-modal-title"
-                >
-                  {product.title || 'Untitled Product'}
-                </h2>
+//           <div className="flex flex-col justify-between gap-6 md:col-span-6">
+//             <div className="space-y-5">
+//               <div>
+//                 <h2
+//                   className="text-2xl font-medium tracking-tight text-ink"
+//                   id="product-modal-title"
+//                 >
+//                   {product.title || 'Untitled Product'}
+//                 </h2>
 
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-2xl font-semibold text-gold-soft">
-                    {formatPrice(product?.price?.amount, currency)}
-                  </span>
-                  <span className="text-xs font-medium tracking-wider text-ink-subtle">
-                    {currency}
-                  </span>
-                </div>
-              </div>
+//                 <div className="mt-3 flex items-baseline gap-2">
+//                   <span className="text-2xl font-semibold text-gold-soft">
+//                     {formatPrice(product?.price?.amount, currency)}
+//                   </span>
+//                   <span className="text-xs font-medium tracking-wider text-ink-subtle">
+//                     {currency}
+//                   </span>
+//                 </div>
+//               </div>
 
-              <div className="border-t border-hairline/35 pt-4">
-                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-                  Description
-                </h3>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-ink-muted">
-                  {product.description || 'No description provided.'}
-                </p>
-              </div>
+//               <div className="border-t border-hairline/35 pt-4">
+//                 <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+//                   Description
+//                 </h3>
+//                 <p className="whitespace-pre-line text-sm leading-relaxed text-ink-muted">
+//                   {product.description || 'No description provided.'}
+//                 </p>
+//               </div>
 
-              <div className="border-t border-hairline/35 pt-4">
-                <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-                  Listing Details
-                </h3>
-                <dl className="space-y-3 text-xs">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Product ID</dt>
-                    <dd className="flex items-center gap-2 font-mono text-ink">
-                      <span className="max-w-[180px] truncate sm:max-w-none">
-                        {product._id || '—'}
-                      </span>
-                      {product._id && (
-                        <button
-                          aria-label="Copy product ID"
-                          className="cursor-pointer text-ink-subtle transition-colors hover:text-gold-soft"
-                          onClick={() => handleCopy(product._id, 'id')}
-                          type="button"
-                        >
-                          {copiedField === 'id' ? <CheckIcon /> : <CopyIcon />}
-                        </button>
-                      )}
-                    </dd>
-                  </div>
+//               <div className="border-t border-hairline/35 pt-4">
+//                 <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+//                   Listing Details
+//                 </h3>
+//                 <dl className="space-y-3 text-xs">
+//                   <div className="flex items-center justify-between gap-4">
+//                     <dt className="text-ink-subtle">Product ID</dt>
+//                     <dd className="flex items-center gap-2 font-mono text-ink">
+//                       <span className="max-w-[180px] truncate sm:max-w-none">
+//                         {product._id || '—'}
+//                       </span>
+//                       {product._id && (
+//                         <button
+//                           aria-label="Copy product ID"
+//                           className="cursor-pointer text-ink-subtle transition-colors hover:text-gold-soft"
+//                           onClick={() => handleCopy(product._id, 'id')}
+//                           type="button"
+//                         >
+//                           {copiedField === 'id' ? <CheckIcon /> : <CopyIcon />}
+//                         </button>
+//                       )}
+//                     </dd>
+//                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Seller ID</dt>
-                    <dd className="flex items-center gap-2 font-mono text-ink-muted">
-                      <span className="max-w-[180px] truncate sm:max-w-none">
-                        {product.seller || '—'}
-                      </span>
-                      {product.seller && (
-                        <button
-                          aria-label="Copy seller ID"
-                          className="cursor-pointer text-ink-subtle transition-colors hover:text-gold-soft"
-                          onClick={() => handleCopy(product.seller, 'seller')}
-                          type="button"
-                        >
-                          {copiedField === 'seller' ? <CheckIcon /> : <CopyIcon />}
-                        </button>
-                      )}
-                    </dd>
-                  </div>
+//                   <div className="flex items-center justify-between gap-4">
+//                     <dt className="text-ink-subtle">Seller ID</dt>
+//                     <dd className="flex items-center gap-2 font-mono text-ink-muted">
+//                       <span className="max-w-[180px] truncate sm:max-w-none">
+//                         {product.seller || '—'}
+//                       </span>
+//                       {product.seller && (
+//                         <button
+//                           aria-label="Copy seller ID"
+//                           className="cursor-pointer text-ink-subtle transition-colors hover:text-gold-soft"
+//                           onClick={() => handleCopy(product.seller, 'seller')}
+//                           type="button"
+//                         >
+//                           {copiedField === 'seller' ? <CheckIcon /> : <CopyIcon />}
+//                         </button>
+//                       )}
+//                     </dd>
+//                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Media Assets</dt>
-                    <dd className="text-ink">
-                      {images.length} {images.length === 1 ? 'photo' : 'photos'}
-                    </dd>
-                  </div>
+//                   <div className="flex items-center justify-between gap-4">
+//                     <dt className="text-ink-subtle">Media Assets</dt>
+//                     <dd className="text-ink">
+//                       {images.length} {images.length === 1 ? 'photo' : 'photos'}
+//                     </dd>
+//                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Listed</dt>
-                    <dd className="text-ink">{formatDateTime(product.createdAt)}</dd>
-                  </div>
+//                   <div className="flex items-center justify-between gap-4">
+//                     <dt className="text-ink-subtle">Listed</dt>
+//                     <dd className="text-ink">{formatDateTime(product.createdAt)}</dd>
+//                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Last Updated</dt>
-                    <dd className="text-ink">{formatDateTime(product.updatedAt)}</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
+//                   <div className="flex items-center justify-between gap-4">
+//                     <dt className="text-ink-subtle">Last Updated</dt>
+//                     <dd className="text-ink">{formatDateTime(product.updatedAt)}</dd>
+//                   </div>
+//                 </dl>
+//               </div>
+//             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-hairline/35 pt-5">
-              <button
-                className="cursor-pointer rounded-lg border border-hairline/60 px-5 py-2.5 text-xs font-semibold tracking-wider text-ink transition-colors duration-200 hover:border-ink-subtle"
-                onClick={onClose}
-                type="button"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
+//             <div className="flex items-center justify-end gap-3 border-t border-hairline/35 pt-5">
+//               <button
+//                 className="cursor-pointer rounded-lg border border-hairline/60 px-5 py-2.5 text-xs font-semibold tracking-wider text-ink transition-colors duration-200 hover:border-ink-subtle"
+//                 onClick={onClose}
+//                 type="button"
+//               >
+//                 Close
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   )
+// }
 
 function CatalogSkeleton() {
   return (
@@ -1098,6 +1105,7 @@ const Home = () => {
                     onViewDetails={setSelectedProduct}
                     product={product}
                     viewMode={viewMode}
+                    productId={product._id}
                   />
                 ))}
               </div>
@@ -1134,13 +1142,6 @@ const Home = () => {
         </div>
       </footer>
 
-      {selectedProduct && (
-        <ProductDetailModal
-          key={selectedProduct._id || 'detail-modal'}
-          onClose={() => setSelectedProduct(null)}
-          product={selectedProduct}
-        />
-      )}
     </div>
   )
 }
