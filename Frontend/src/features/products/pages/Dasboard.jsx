@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useSelector } from 'react-redux'
 import { useProduct } from '../hooks/useProduct'
+import { useNavigate } from 'react-router'
 
 function formatPrice(amount, currency = 'INR') {
   const numericAmount = Number(amount)
@@ -199,62 +200,10 @@ function ImagePlaceholderIcon({ className = 'h-8 w-8' }) {
   )
 }
 
-function CloseIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.8"
-      viewBox="0 0 24 24"
-    >
-      <line x1="18" x2="6" y1="6" y2="18" />
-      <line x1="6" x2="18" y1="6" y2="18" />
-    </svg>
-  )
-}
-
-function CopyIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-3.5 w-3.5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.75"
-      viewBox="0 0 24 24"
-    >
-      <rect height="13" rx="2" width="13" x="9" y="9" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  )
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-3.5 w-3.5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      viewBox="0 0 24 24"
-    >
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-  )
-}
-
-function ProductImage({ src, alt, className = '' }) {
+function ProductImage({ src, alt, className = '', productId }) {
   const [failedSrc, setFailedSrc] = useState('')
   const failed = Boolean(src) && failedSrc === src
+  const navigate = useNavigate()
 
   if (!src || failed) {
     return (
@@ -276,11 +225,14 @@ function ProductImage({ src, alt, className = '' }) {
       loading="lazy"
       onError={() => setFailedSrc(src)}
       src={src}
+      onClick={() => {
+        navigate(`/seller/product/${productId}`)
+      }}
     />
   )
 }
 
-function ProductCard({ product, viewMode, onViewDetails }) {
+function ProductCard({ product, viewMode, onViewDetails, productId }) {
   const images = Array.isArray(product?.images) ? product.images : []
   const coverUrl = images[0]?.url
   const photoCount = images.length
@@ -289,6 +241,8 @@ function ProductCard({ product, viewMode, onViewDetails }) {
   const formattedDate = formatDate(product?.createdAt)
   const shortId = getShortId(product?._id)
   const isList = viewMode === 'list'
+
+  const navigate = useNavigate()
 
   return (
     <article
@@ -308,6 +262,7 @@ function ProductCard({ product, viewMode, onViewDetails }) {
           alt={product?.title || 'Product'}
           className="transition-transform duration-500 group-hover:scale-[1.03]"
           src={coverUrl}
+          productId={product?._id}
         />
         <span className="absolute top-3 right-3 rounded-md border border-hairline/50 bg-canvas/85 px-2.5 py-1 text-[11px] font-medium tracking-wider text-ink-muted backdrop-blur-sm">
           {photoCount === 1 ? '1 photo' : `${photoCount} photos`}
@@ -357,7 +312,7 @@ function ProductCard({ product, viewMode, onViewDetails }) {
           <div className="pt-0.5">
             <button
               className="group/btn inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold tracking-wider text-gold-soft/90 transition-colors duration-200 hover:text-gold focus:outline-none"
-              onClick={() => onViewDetails(product)}
+              onClick={() => navigate(`/seller/product/${productId}`)}
               type="button"
             >
               <span>View Details</span>
@@ -367,223 +322,6 @@ function ProductCard({ product, viewMode, onViewDetails }) {
         </div>
       </div>
     </article>
-  )
-}
-
-function ProductDetailModal({ product, onClose }) {
-  const images = useMemo(
-    () => (Array.isArray(product?.images) ? product.images : []),
-    [product],
-  )
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [copiedField, setCopiedField] = useState('')
-
-  useEffect(() => {
-    if (!product) return undefined
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [product, onClose])
-
-  if (!product) return null
-
-  const activeImage = images[activeIndex]?.url
-  const currency = product?.price?.currency || 'INR'
-
-  const handleCopy = async (value, fieldKey) => {
-    if (!value || !navigator?.clipboard) return
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopiedField(fieldKey)
-      setTimeout(() => setCopiedField(''), 1800)
-    } catch {
-      // Ignore clipboard permission errors silently
-    }
-  }
-
-  return (
-    <div
-      aria-labelledby="product-modal-title"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm sm:p-6"
-      onClick={onClose}
-      role="dialog"
-    >
-      <div
-        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-hairline/60 bg-surface-card"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline/40 bg-surface-card/95 px-6 py-4 backdrop-blur-sm">
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-gold-soft">
-              Product Details
-            </span>
-            <span aria-hidden="true" className="h-3.5 w-px bg-hairline/60" />
-            <span className="font-mono text-xs text-ink-subtle">
-              {getShortId(product._id)}
-            </span>
-          </div>
-
-          <button
-            aria-label="Close product details"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-hairline/50 text-ink-muted transition-colors duration-200 hover:border-ink-subtle hover:text-ink"
-            onClick={onClose}
-            type="button"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-8 p-6 md:grid-cols-12 md:p-8">
-          <div className="space-y-3 md:col-span-6">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-hairline/40 bg-canvas">
-              <ProductImage alt={product.title || 'Product'} src={activeImage} />
-              {images.length > 0 && (
-                <span className="absolute right-3 bottom-3 rounded-md border border-hairline/50 bg-canvas/85 px-2.5 py-1 text-[11px] font-medium tracking-wider text-ink-muted backdrop-blur-sm">
-                  {activeIndex + 1} / {images.length}
-                </span>
-              )}
-            </div>
-
-            {images.length > 1 && (
-              <div className="grid grid-cols-5 gap-2.5">
-                {images.map((image, index) => (
-                  <button
-                    aria-label={`View photo ${index + 1}`}
-                    className={`aspect-square cursor-pointer overflow-hidden rounded-lg border bg-canvas transition-colors duration-200 ${
-                      index === activeIndex
-                        ? 'border-gold'
-                        : 'border-hairline/40 opacity-70 hover:opacity-100'
-                    }`}
-                    key={image._id || image.url || index}
-                    onClick={() => setActiveIndex(index)}
-                    type="button"
-                  >
-                    <ProductImage
-                      alt={`${product.title || 'Product'} ${index + 1}`}
-                      src={image.url}
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col justify-between gap-6 md:col-span-6">
-            <div className="space-y-5">
-              <div>
-                <h2
-                  className="text-2xl font-medium tracking-tight text-ink"
-                  id="product-modal-title"
-                >
-                  {product.title || 'Untitled Product'}
-                </h2>
-
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-2xl font-semibold text-gold-soft">
-                    {formatPrice(product?.price?.amount, currency)}
-                  </span>
-                  <span className="text-xs font-medium tracking-wider text-ink-subtle">
-                    {currency}
-                  </span>
-                </div>
-              </div>
-
-              <div className="border-t border-hairline/35 pt-4">
-                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-                  Description
-                </h3>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-ink-muted">
-                  {product.description || 'No description provided.'}
-                </p>
-              </div>
-
-              <div className="border-t border-hairline/35 pt-4">
-                <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-                  Catalog Metadata
-                </h3>
-                <dl className="space-y-3 text-xs">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Product ID</dt>
-                    <dd className="flex items-center gap-2 font-mono text-ink">
-                      <span className="truncate max-w-[190px] sm:max-w-none">
-                        {product._id || '—'}
-                      </span>
-                      {product._id && (
-                        <button
-                          aria-label="Copy product ID"
-                          className="cursor-pointer text-ink-subtle transition-colors hover:text-gold-soft"
-                          onClick={() => handleCopy(product._id, 'id')}
-                          type="button"
-                        >
-                          {copiedField === 'id' ? <CheckIcon /> : <CopyIcon />}
-                        </button>
-                      )}
-                    </dd>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Seller ID</dt>
-                    <dd className="flex items-center gap-2 font-mono text-ink-muted">
-                      <span className="truncate max-w-[190px] sm:max-w-none">
-                        {product.seller || '—'}
-                      </span>
-                      {product.seller && (
-                        <button
-                          aria-label="Copy seller ID"
-                          className="cursor-pointer text-ink-subtle transition-colors hover:text-gold-soft"
-                          onClick={() => handleCopy(product.seller, 'seller')}
-                          type="button"
-                        >
-                          {copiedField === 'seller' ? <CheckIcon /> : <CopyIcon />}
-                        </button>
-                      )}
-                    </dd>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Media Assets</dt>
-                    <dd className="text-ink">
-                      {images.length} {images.length === 1 ? 'image' : 'images'}
-                    </dd>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Created</dt>
-                    <dd className="text-ink">{formatDateTime(product.createdAt)}</dd>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink-subtle">Last Updated</dt>
-                    <dd className="text-ink">{formatDateTime(product.updatedAt)}</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 border-t border-hairline/35 pt-5">
-              <button
-                className="cursor-pointer rounded-lg border border-hairline/60 px-5 py-2.5 text-xs font-semibold tracking-wider text-ink transition-colors duration-200 hover:border-ink-subtle"
-                onClick={onClose}
-                type="button"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -1023,14 +761,6 @@ const Dasboard = () => {
           </div>
         </div>
       </footer>
-
-      {selectedProduct && (
-        <ProductDetailModal
-          key={selectedProduct._id || selectedProduct.title}
-          onClose={() => setSelectedProduct(null)}
-          product={selectedProduct}
-        />
-      )}
     </div>
   )
 }
