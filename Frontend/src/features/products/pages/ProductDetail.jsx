@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSelector } from 'react-redux'
 import { useProduct } from '../hooks/useProduct'
@@ -18,23 +18,6 @@ function formatPrice(amount, currency = 'INR') {
   } catch {
     return `${currency} ${numericAmount.toLocaleString()}`
   }
-}
-
-function formatDate(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(date)
-}
-
-function getShortId(id) {
-  if (!id || typeof id !== 'string') return '—'
-  return `#${id.slice(-4)}`
 }
 
 function getUserDisplayName(user) {
@@ -107,34 +90,52 @@ const ShoppingBagIcon = () => (
   </svg>
 )
 
-const CopyIcon = () => (
+const ShieldCheckIcon = () => (
   <svg
     aria-hidden="true"
-    className="h-3.5 w-3.5"
+    className="h-4 w-4 text-gold-soft/90"
     fill="none"
     stroke="currentColor"
     strokeLinecap="round"
     strokeLinejoin="round"
-    strokeWidth="1.75"
+    strokeWidth="1.65"
     viewBox="0 0 24 24"
   >
-    <rect height="13" rx="2" width="13" x="9" y="9" />
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    <path d="m9 12 2 2 4-4" />
   </svg>
 )
 
-const CheckIcon = () => (
+const SparklesIcon = () => (
   <svg
     aria-hidden="true"
-    className="h-3.5 w-3.5"
+    className="h-4 w-4 text-gold-soft/90"
     fill="none"
     stroke="currentColor"
     strokeLinecap="round"
     strokeLinejoin="round"
-    strokeWidth="2"
+    strokeWidth="1.65"
     viewBox="0 0 24 24"
   >
-    <polyline points="20 6 9 17 4 12" />
+    <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+  </svg>
+)
+
+const TruckIcon = () => (
+  <svg
+    aria-hidden="true"
+    className="h-4 w-4 text-gold-soft/90"
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.65"
+    viewBox="0 0 24 24"
+  >
+    <rect height="11" rx="1" width="13" x="1" y="6" />
+    <path d="M14 9h4l4 4v4h-8V9z" />
+    <circle cx="5.5" cy="18.5" r="2.5" />
+    <circle cx="18.5" cy="18.5" r="2.5" />
   </svg>
 )
 
@@ -217,12 +218,12 @@ const ProductGallery = memo(function ProductGallery({ images, title }) {
   }, [imageCount, goPrev, goNext])
 
   return (
-    <div className="flex flex-col items-center gap-3 lg:col-span-5">
+    <div className="flex flex-col items-center gap-3 lg:col-span-6">
       <div
-        className={`group relative aspect-[4/5] w-full max-w-[380px] overflow-hidden rounded-xl border border-hairline/50 bg-surface-card sm:max-w-[420px] ${
+        className={`group relative aspect-[4/5] w-full max-w-[400px] overflow-hidden rounded-2xl border border-hairline/50 bg-surface-card sm:max-w-[440px] ${
           imageCount > 1
-            ? 'lg:h-[min(430px,calc(100vh-17.5rem))] lg:w-auto lg:max-w-full'
-            : 'lg:h-[min(500px,calc(100vh-13.5rem))] lg:w-auto lg:max-w-full'
+            ? 'lg:h-[min(450px,calc(100vh-16.5rem))] lg:w-auto lg:max-w-full'
+            : 'lg:h-[min(520px,calc(100vh-12.5rem))] lg:w-auto lg:max-w-full'
         }`}
       >
         <ProductImage
@@ -261,7 +262,7 @@ const ProductGallery = memo(function ProductGallery({ images, title }) {
       </div>
 
       {imageCount > 1 && (
-        <div className="grid w-full max-w-[380px] grid-cols-5 gap-2.5 sm:max-w-[420px] lg:max-w-[344px]">
+        <div className="grid w-full max-w-[400px] grid-cols-5 gap-2.5 sm:max-w-[440px] lg:max-w-[360px]">
           {images.map((image, index) => {
             const isActive = index === safeIndex
             return (
@@ -290,112 +291,29 @@ const ProductGallery = memo(function ProductGallery({ images, title }) {
   )
 })
 
-const ListingDetailsTable = memo(function ListingDetailsTable({
-  product,
-  imageCount,
-}) {
-  const [copiedField, setCopiedField] = useState('')
-  const timerRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
-
-  const handleCopy = useCallback(async (value, fieldKey) => {
-    if (!value || !navigator?.clipboard) return
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopiedField(fieldKey)
-      if (timerRef.current) clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(() => setCopiedField(''), 1600)
-    } catch {
-      // Clipboard API may be denied or unavailable
-    }
-  }, [])
-
-  const rows = useMemo(
-    () => [
-      { key: 'id', label: 'Product ID', value: product?._id || '—', copyable: Boolean(product?._id), mono: true },
-      { key: 'seller', label: 'Seller ID', value: product?.seller || '—', copyable: Boolean(product?.seller), mono: true },
-      {
-        key: 'media',
-        label: 'Media Assets',
-        value: `${imageCount} ${imageCount === 1 ? 'photo' : 'photos'}`,
-        copyable: false,
-        mono: false,
-      },
-      { key: 'created', label: 'Listed On', value: formatDate(product?.createdAt), copyable: false, mono: false },
-      { key: 'updated', label: 'Last Updated', value: formatDate(product?.updatedAt), copyable: false, mono: false },
-    ],
-    [product?._id, product?.seller, product?.createdAt, product?.updatedAt, imageCount],
-  )
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-hairline/50 bg-surface-card">
-      <div className="border-b border-hairline/40 px-4 py-2.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-          Listing Details
-        </span>
-      </div>
-      <dl className="divide-y divide-hairline/35">
-        {rows.map((row) => (
-          <div
-            className="flex items-center justify-between gap-4 px-4 py-2 text-xs"
-            key={row.key}
-          >
-            <dt className="shrink-0 text-ink-subtle">{row.label}</dt>
-            <dd className="flex min-w-0 items-center gap-2 text-ink-muted">
-              <span className={`truncate ${row.mono ? 'font-mono text-xs' : ''}`}>
-                {row.value}
-              </span>
-              {row.copyable && (
-                <button
-                  aria-label={`Copy ${row.label}`}
-                  className={`shrink-0 cursor-pointer transition-colors duration-200 ${
-                    copiedField === row.key
-                      ? 'text-gold-soft'
-                      : 'text-ink-subtle hover:text-gold-soft'
-                  }`}
-                  onClick={() => handleCopy(row.value, row.key)}
-                  type="button"
-                >
-                  {copiedField === row.key ? <CheckIcon /> : <CopyIcon />}
-                </button>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  )
-})
-
 const ProductDetailSkeleton = () => (
-  <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-    <div className="flex flex-col items-center lg:col-span-5">
-      <div className="aspect-[4/5] w-full max-w-[380px] animate-pulse rounded-xl border border-hairline/30 bg-surface-card sm:max-w-[420px] lg:h-[min(500px,calc(100vh-13.5rem))] lg:w-auto lg:max-w-full" />
+  <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+    <div className="flex flex-col items-center justify-center lg:col-span-6">
+      <div className="aspect-[4/5] w-full max-w-[400px] animate-pulse rounded-2xl border border-hairline/30 bg-surface-card sm:max-w-[440px] lg:h-[min(520px,calc(100vh-12.5rem))] lg:w-auto lg:max-w-full" />
     </div>
-    <div className="flex flex-col gap-4 lg:col-span-7">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col justify-between gap-6 rounded-2xl border border-hairline/35 bg-surface-card p-6 sm:p-8 lg:col-span-6">
+      <div className="space-y-5">
         <div className="h-3 w-28 animate-pulse rounded bg-surface-elevated" />
-        <div className="h-5 w-14 animate-pulse rounded bg-surface-elevated" />
+        <div className="h-9 w-3/4 animate-pulse rounded bg-surface-elevated" />
+        <div className="border-b border-hairline/30 pb-5">
+          <div className="h-8 w-32 animate-pulse rounded bg-surface-elevated" />
+        </div>
+        <div className="space-y-2.5">
+          <div className="h-3 w-20 animate-pulse rounded bg-surface-elevated" />
+          <div className="h-4 w-full animate-pulse rounded bg-surface-elevated/80" />
+          <div className="h-4 w-5/6 animate-pulse rounded bg-surface-elevated/80" />
+        </div>
       </div>
-      <div className="h-8 w-2/3 animate-pulse rounded bg-surface-elevated" />
-      <div className="border-b border-hairline/30 pb-4">
-        <div className="h-7 w-28 animate-pulse rounded bg-surface-elevated" />
+      <div className="space-y-3">
+        <div className="h-12 w-full animate-pulse rounded-lg bg-surface-elevated" />
+        <div className="h-12 w-full animate-pulse rounded-lg bg-surface-elevated" />
+        <div className="mt-4 h-12 w-full animate-pulse rounded-lg bg-surface-elevated/60" />
       </div>
-      <div className="space-y-2">
-        <div className="h-3 w-20 animate-pulse rounded bg-surface-elevated" />
-        <div className="h-4 w-full animate-pulse rounded bg-surface-elevated/80" />
-        <div className="h-4 w-5/6 animate-pulse rounded bg-surface-elevated/80" />
-      </div>
-      <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-        <div className="h-11 w-full animate-pulse rounded-lg bg-surface-elevated" />
-        <div className="h-11 w-full animate-pulse rounded-lg bg-surface-elevated" />
-      </div>
-      <div className="h-44 w-full animate-pulse rounded-xl border border-hairline/30 bg-surface-card" />
     </div>
   </div>
 )
@@ -564,7 +482,7 @@ const ProductDetail = () => {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:px-8 lg:py-5">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:px-8 lg:py-5">
         <div className="mb-5 flex flex-col justify-between gap-2 border-b border-hairline/35 pb-3 sm:flex-row sm:items-center lg:mb-6">
           <nav
             aria-label="Breadcrumb"
@@ -622,62 +540,81 @@ const ProductDetail = () => {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
             <ProductGallery
               images={images}
               key={product._id || productId}
               title={product.title}
             />
 
-            <section className="flex flex-col gap-4 lg:col-span-7">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-soft">
-                  Snitch Catalog
-                </span>
-                <span className="rounded border border-hairline/50 bg-surface-card px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-wider text-ink-muted">
-                  {getShortId(product._id)}
-                </span>
+            <section className="flex flex-col justify-between gap-7 rounded-2xl border border-hairline/45 bg-surface-card p-6 sm:p-8 lg:col-span-6">
+              <div className="space-y-5">
+                <div className="space-y-2.5">
+                  <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-soft">
+                    Snitch Catalog
+                  </span>
+                  <h1 className="text-2xl font-medium tracking-[-0.015em] text-ink sm:text-3xl lg:text-[32px] lg:leading-[40px]">
+                    {product.title || 'Untitled Product'}
+                  </h1>
+                </div>
+
+                <div className="flex items-baseline gap-2.5 border-b border-hairline/40 pb-5">
+                  <span className="text-3xl font-semibold tracking-tight text-ink">
+                    {formattedPrice}
+                  </span>
+                  <span className="text-xs font-medium tracking-wider text-ink-subtle">
+                    {currency}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                    Description
+                  </h2>
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-ink-muted">
+                    {product.description || 'No description provided.'}
+                  </p>
+                </div>
               </div>
 
-              <h1 className="text-2xl font-medium tracking-[-0.015em] text-ink lg:text-3xl">
-                {product.title || 'Untitled Product'}
-              </h1>
+              <div className="space-y-5">
+                <div className="flex flex-col gap-3">
+                  <button
+                    className="flex w-full cursor-pointer items-center justify-center rounded-lg bg-gold px-6 py-3.5 text-sm font-semibold tracking-wide text-on-gold transition-colors duration-200 hover:bg-gold-hover focus:outline-none focus:ring-2 focus:ring-gold/50"
+                    type="button"
+                  >
+                    Buy Now
+                  </button>
+                  <button
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-hairline/60 bg-canvas px-6 py-3.5 text-sm font-semibold tracking-wide text-ink transition-colors duration-200 hover:border-ink-subtle hover:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-hairline/50"
+                    type="button"
+                  >
+                    <ShoppingBagIcon />
+                    <span>Add to Cart</span>
+                  </button>
+                </div>
 
-              <div className="flex items-baseline gap-2.5 border-b border-hairline/40 pb-4">
-                <span className="text-2xl font-semibold text-ink">
-                  {formattedPrice}
-                </span>
-                <span className="text-xs font-medium tracking-wider text-ink-subtle">
-                  {currency}
-                </span>
+                <div className="grid grid-cols-3 divide-x divide-hairline/35 border-t border-hairline/35 pt-4 text-center">
+                  <div className="flex flex-col items-center gap-1.5 px-2">
+                    <SparklesIcon />
+                    <span className="text-[11px] font-medium text-ink-muted">
+                      Curated Piece
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5 px-2">
+                    <ShieldCheckIcon />
+                    <span className="text-[11px] font-medium text-ink-muted">
+                      Secure Checkout
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5 px-2">
+                    <TruckIcon />
+                    <span className="text-[11px] font-medium text-ink-muted">
+                      Direct Dispatch
+                    </span>
+                  </div>
+                </div>
               </div>
-
-              <div className="flex flex-col gap-1.5">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-                  Description
-                </h2>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-ink-muted">
-                  {product.description || 'No description provided.'}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-                <button
-                  className="flex w-full cursor-pointer items-center justify-center rounded-lg bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-on-gold transition-colors duration-200 hover:bg-gold-hover focus:outline-none focus:ring-2 focus:ring-gold/50"
-                  type="button"
-                >
-                  Buy Now
-                </button>
-                <button
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-hairline/60 bg-surface-card px-6 py-3 text-sm font-semibold tracking-wide text-ink transition-colors duration-200 hover:border-ink-subtle hover:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-hairline/50"
-                  type="button"
-                >
-                  <ShoppingBagIcon />
-                  <span>Add to Cart</span>
-                </button>
-              </div>
-
-              <ListingDetailsTable imageCount={images.length} product={product} />
             </section>
           </div>
         )}
