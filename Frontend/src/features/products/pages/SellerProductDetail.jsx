@@ -530,9 +530,10 @@ const CreateVariantForm = memo(function CreateVariantForm({
 
     const nextItems = valid.slice(0, remaining).map((file) => ({
       id: makeLocalId(),
+      file,
       url: URL.createObjectURL(file),
       isObjectUrl: true,
-    }))
+  }))
 
     setImages((prev) => [...prev, ...nextItems])
   }
@@ -607,56 +608,91 @@ const CreateVariantForm = memo(function CreateVariantForm({
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+
     clearFeedback()
+    setErrorMessage('')
 
     const numericPrice = Number(priceAmount)
-    if (String(priceAmount).trim() === '' || Number.isNaN(numericPrice) || numericPrice <= 0) {
-      setErrorMessage('Please enter a valid price amount greater than 0.')
-      return
-    }
+    const numericStock = Number(stock)
 
-    const atrributes = {}
-    for (const row of attributes) {
-      const k = row.key.trim()
-      const v = row.value.trim()
-      if (k && v) {
-        atrributes[k] = v
-      } else if (k || v) {
-        setErrorMessage('Complete both key and value for each attribute row, or remove empty ones.')
+    if (
+        String(priceAmount).trim() === '' ||
+        !Number.isFinite(numericPrice) ||
+        numericPrice <= 0
+    ) {
+        setErrorMessage('Please enter a valid price greater than 0.')
         return
-      }
     }
 
-    const variantImages = images.map((item) => ({
-      _id: makeLocalId(),
-      url: item.url,
-    }))
+    if (!Number.isInteger(numericStock) || numericStock < 0) {
+        setErrorMessage('Stock must be a non-negative whole number.')
+        return
+    }
 
-    // Matches Backend/src/models/product.model.js schema (including `atrributes` key and string price.amount)
-    onCreateVariant({
-      localId: makeLocalId(),
-      isLocalDraft: true,
-      images: variantImages,
-      stock: Math.max(0, Number(stock) || 0),
-      atrributes,
-      price: {
-        amount: String(priceAmount).trim(),
-        currency,
-      },
-    })
+    const variantAttributes = {}
+    const usedKeys = new Set()
 
-    // Reset form fields while keeping newly created object URLs alive inside the variants list
-    setPriceAmount(defaultPrice ?? '')
-    setCurrency(defaultCurrency || 'INR')
-    setStock(0)
-    setAttributes([createAttrRow('Size', ''), createAttrRow('Color', '')])
-    setImages([])
-    setImageUrlInput('')
-    if (fileInputRef.current) fileInputRef.current.value = ''
-    setSuccessMessage('Variant added to this product.')
-  }
+    for (const row of attributes) {
+        const key = row.key.trim()
+        const value = row.value.trim()
+
+        if (!key && !value) continue
+
+        if (!key || !value) {
+            setErrorMessage("Complete both key and value.")
+            return
+        }
+
+        const normalizedKey = key.toLowerCase()
+
+        if (usedKeys.has(normalizedKey)) {
+            setErrorMessage(`Duplicate attribute: ${key}`)
+            return
+        }
+
+        usedKeys.add(normalizedKey)
+        variantAttributes[key] = value
+    }
+
+    const newVariant = {
+        price: {
+            amount: numericPrice,
+            currency
+        },
+        stock: numericStock,
+        attributes: variantAttributes,
+        images
+    }
+
+    try {
+        await onCreateVariant(newVariant)
+
+        // Reset only after successful backend response
+        setPriceAmount(defaultPrice ?? '')
+        setCurrency(defaultCurrency || 'INR')
+        setStock(0)
+        setAttributes([
+            createAttrRow('Size', ''),
+            createAttrRow('Color', '')
+        ])
+        setImages([])
+        setImageUrlInput('')
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ''
+        }
+
+        setSuccessMessage('Variant added successfully!')
+
+    } catch (error) {
+        setErrorMessage(
+            error?.response?.data?.message ||
+            'Failed to add variant. Please try again.'
+        )
+    }
+}
 
   return (
     <aside className="rounded-xl border border-hairline/50 bg-surface-card p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-5">
@@ -995,7 +1031,7 @@ const SellerProductSkeleton = () => (
 
 const SellerProductDetail = () => {
   const { productId } = useParams()
-  const { handleGetProductById } = useProduct()
+  const { handleGetProductById, handleAddProductVariant } = useProduct()
 
   const cachedProduct = useSelector(
     (state) =>
@@ -1073,10 +1109,31 @@ const SellerProductDetail = () => {
     }
   }, [product?.title])
 
-  const handleCreateVariant = useCallback((newVariant) => {
-    setVariants((prev) => [newVariant, ...prev])
-    setHasDirtyChanges(true)
-  }, [])
+  const handleCreateVariant = useCallback(async (newVariant) => {
+    const updatedProduct = await handleAddProductVariant(
+        productId,
+        newVariant
+    )
+
+    if (!updatedProduct) {
+        throw new Error("Product update failed")
+    }
+
+    // Update product information from backend
+    setFetchedProduct(updatedProduct)
+
+    // Update variants with actual MongoDB data
+    setVariants(
+        Array.isArray(updatedProduct.variants)
+            ? updatedProduct.variants
+            : []
+    )
+
+    setHasDirtyChanges(false)
+
+    return updatedProduct
+
+}, [productId, handleAddProductVariant])
 
   const handleStockChange = useCallback((variantKey, nextStock) => {
     setVariants((prev) =>
@@ -1220,6 +1277,12 @@ const SellerProductDetail = () => {
               <ArrowLeftIcon />
               <span>Back to Dashboard</span>
             </Link>
+            <Link
+              className="inline-flex items-center gap-1 text-xs font-semibold tracking-wider text-gold-soft transition-colors duration-200 hover:text-gold"
+              to="/seller/create-product"
+            >
+              <span>Create Product</span>
+            </Link>
             {product?._id && (
               <Link
                 className="inline-flex items-center gap-1 text-xs font-semibold tracking-wider text-gold-soft transition-colors duration-200 hover:text-gold"
@@ -1264,17 +1327,6 @@ const SellerProductDetail = () => {
         ) : (
           <>
             <BaseProductBanner product={product} stats={stats} />
-
-            {hasDirtyChanges && (
-              <div
-                className="flex flex-col justify-between gap-2 rounded-lg border border-gold/35 bg-gold/10 px-4 py-2.5 text-xs text-gold-soft sm:flex-row sm:items-center"
-                role="status"
-              >
-                <span>
-                  Variant and stock updates are active in this session. Connect backend variant API routes to persist changes permanently.
-                </span>
-              </div>
-            )}
 
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
               <section className="space-y-4 lg:col-span-7">
